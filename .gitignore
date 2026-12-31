@@ -1,0 +1,15 @@
+# Database backups (too large for GitHub; download from Microsoft instead)
+*.bak
+
+# Python
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# Excel / Office temporary lock files
+~$*
+
+# Large raw data extracts
+data/raw/

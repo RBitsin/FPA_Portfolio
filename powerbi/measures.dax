@@ -1,0 +1,171 @@
+// =====================================================================
+// measures.dax - all report measures for the FP&A Power BI report
+//
+// HOW TO USE (Power BI Desktop)
+// 1. Tables must be named: FactPL, DimMonth, DimEntity, FactHeadcount,
+//    plus an empty table _Measures (Home > Enter data > name: _Measures).
+// 2. Open DAX query view (4th icon on the left), paste this whole file.
+// 3. Click Run: the table at the bottom must match the expected values.
+// 4. Click "Update model with changes" to add every measure to the model.
+//
+// Amounts are signed (revenue +, costs -). Cost measures that are shown
+// as positive numbers (Labor Cost) are labelled so.
+// Expected results of the test query at the end:
+//   2024: Net Sales 19,974,721.22 | Op. Profit 5,501,078.46 | Net Income 4,080,532.55
+//         BvA Variance -1,924,717.26
+//   2025: Net Sales 31,565,240.63 | Op. Profit 8,946,918.58 | Net Income 6,443,849.86
+//   2026: Net Sales 39,989,252.49 | Op. Profit 9,992,831.43 | Net Income 7,643,683.40
+//   2027: Plan Net Sales ~45,883,555 | Plan Op. Profit ~12,194,743
+//         Forecast Net Sales ~50,842,041
+// =====================================================================
+DEFINE
+
+    // ---------------- Base measures by scenario
+    MEASURE '_Measures'[Actual] =
+        CALCULATE ( SUM ( FactPL[AmountUSD] ), FactPL[Scenario] = "Actual" )
+    MEASURE '_Measures'[Actual CC] =
+        CALCULATE ( SUM ( FactPL[AmountUSD_CC] ), FactPL[Scenario] = "Actual" )
+    MEASURE '_Measures'[Actual @ Plan Rate] =
+        CALCULATE ( SUM ( FactPL[AmountPlanRate] ), FactPL[Scenario] = "Actual" )
+    MEASURE '_Measures'[Budget 2024] =
+        CALCULATE ( SUM ( FactPL[AmountUSD] ), FactPL[Scenario] = "Budget 2024" )
+    MEASURE '_Measures'[Plan 2027] =
+        CALCULATE ( SUM ( FactPL[AmountPlanRate] ), FactPL[Scenario] = "Budget 2027" )
+    MEASURE '_Measures'[Forecast 2027] =
+        CALCULATE ( SUM ( FactPL[AmountPlanRate] ), FactPL[Scenario] = "Forecast 2027" )
+
+    // ---------------- Actual P&L (reported USD)
+    MEASURE '_Measures'[Net Sales] =
+        CALCULATE ( [Actual], FactPL[PLSection] = "Net Sales" )
+    MEASURE '_Measures'[Cost of Sales] =
+        CALCULATE ( [Actual], FactPL[PLSection] = "Cost of Sales" )
+    MEASURE '_Measures'[Gross Margin] = [Net Sales] + [Cost of Sales]
+    MEASURE '_Measures'[Operating Expenses] =
+        CALCULATE ( [Actual], FactPL[PLSection] = "Operating Expenses" )
+    MEASURE '_Measures'[Operating Profit] = [Gross Margin] + [Operating Expenses]
+    MEASURE '_Measures'[Net Income] = [Actual]
+    MEASURE '_Measures'[Gross Margin %] = DIVIDE ( [Gross Margin], [Net Sales] )
+    MEASURE '_Measures'[Operating Margin %] = DIVIDE ( [Operating Profit], [Net Sales] )
+    MEASURE '_Measures'[Net Margin %] = DIVIDE ( [Net Income], [Net Sales] )
+    MEASURE '_Measures'[Labor Cost (positive)] =
+        - CALCULATE ( [Actual], FactPL[PLLine] = "Labor Expenses" )
+    MEASURE '_Measures'[Labor % of Sales] = DIVIDE ( [Labor Cost (positive)], [Net Sales] )
+    MEASURE '_Measures'[Opex % of Sales] = DIVIDE ( - [Operating Expenses], [Net Sales] )
+
+    // ---------------- Growth: same period one year earlier (12 months back)
+    MEASURE '_Measures'[Net Sales PY] =
+        VAR FirstM = MIN ( DimMonth[MonthIndex] )
+        VAR LastM = MAX ( DimMonth[MonthIndex] )
+        RETURN
+            CALCULATE ( [Net Sales], REMOVEFILTERS ( DimMonth ),
+                DimMonth[MonthIndex] >= FirstM - 12, DimMonth[MonthIndex] <= LastM - 12 )
+    MEASURE '_Measures'[Net Sales YoY %] =
+        IF ( NOT ISBLANK ( [Net Sales] ) && NOT ISBLANK ( [Net Sales PY] ),
+            DIVIDE ( [Net Sales] - [Net Sales PY], [Net Sales PY] ) )
+    MEASURE '_Measures'[Operating Profit PY] =
+        VAR FirstM = MIN ( DimMonth[MonthIndex] )
+        VAR LastM = MAX ( DimMonth[MonthIndex] )
+        RETURN
+            CALCULATE ( [Operating Profit], REMOVEFILTERS ( DimMonth ),
+                DimMonth[MonthIndex] >= FirstM - 12, DimMonth[MonthIndex] <= LastM - 12 )
+    MEASURE '_Measures'[Operating Profit YoY %] =
+        IF ( NOT ISBLANK ( [Operating Profit] ) && NOT ISBLANK ( [Operating Profit PY] ),
+            DIVIDE ( [Operating Profit] - [Operating Profit PY], ABS ( [Operating Profit PY] ) ) )
+    MEASURE '_Measures'[Net Sales Constant FX] =
+        CALCULATE ( [Actual CC], FactPL[PLSection] = "Net Sales" )
+    MEASURE '_Measures'[Net Sales Constant FX PY] =
+        VAR FirstM = MIN ( DimMonth[MonthIndex] )
+        VAR LastM = MAX ( DimMonth[MonthIndex] )
+        RETURN
+            CALCULATE ( [Net Sales Constant FX], REMOVEFILTERS ( DimMonth ),
+                DimMonth[MonthIndex] >= FirstM - 12, DimMonth[MonthIndex] <= LastM - 12 )
+    MEASURE '_Measures'[Net Sales YoY % Constant FX] =
+        IF ( NOT ISBLANK ( [Net Sales Constant FX] ) && NOT ISBLANK ( [Net Sales Constant FX PY] ),
+            DIVIDE ( [Net Sales Constant FX] - [Net Sales Constant FX PY], [Net Sales Constant FX PY] ) )
+
+    // ---------------- Rolling last twelve months (actual months 12-36 only)
+    MEASURE '_Measures'[LTM Net Sales] =
+        VAR LastM = MAX ( DimMonth[MonthIndex] )
+        RETURN
+            IF ( LastM >= 12 && LastM <= 36,
+                CALCULATE ( [Net Sales], REMOVEFILTERS ( DimMonth ),
+                    DimMonth[MonthIndex] > LastM - 12, DimMonth[MonthIndex] <= LastM ) )
+    MEASURE '_Measures'[LTM Operating Profit] =
+        VAR LastM = MAX ( DimMonth[MonthIndex] )
+        RETURN
+            IF ( LastM >= 12 && LastM <= 36,
+                CALCULATE ( [Operating Profit], REMOVEFILTERS ( DimMonth ),
+                    DimMonth[MonthIndex] > LastM - 12, DimMonth[MonthIndex] <= LastM ) )
+    MEASURE '_Measures'[LTM Operating Margin %] =
+        DIVIDE ( [LTM Operating Profit], [LTM Net Sales] )
+
+    // ---------------- FY2024 budget vs actual (like-for-like scope)
+    MEASURE '_Measures'[BvA Actual] =
+        CALCULATE ( [Actual], FactPL[InBudgetScope2024] = 1 )
+    MEASURE '_Measures'[BvA Budget] =
+        CALCULATE ( [Budget 2024], FactPL[InBudgetScope2024] = 1 )
+    MEASURE '_Measures'[BvA Variance] = [BvA Actual] - [BvA Budget]
+    MEASURE '_Measures'[BvA Variance %] = DIVIDE ( [BvA Variance], ABS ( [BvA Budget] ) )
+    MEASURE '_Measures'[BvA Actual @ Budget Rate] =
+        CALCULATE ( [Actual CC], FactPL[InBudgetScope2024] = 1 )
+    MEASURE '_Measures'[BvA FX Effect] = [BvA Actual] - [BvA Actual @ Budget Rate]
+    MEASURE '_Measures'[BvA Operational Variance] = [BvA Actual @ Budget Rate] - [BvA Budget]
+
+    // ---------------- 2027 plan vs statistical forecast (2027 plan rates)
+    MEASURE '_Measures'[Plan Net Sales] =
+        CALCULATE ( [Plan 2027], FactPL[PLSection] = "Net Sales" )
+    MEASURE '_Measures'[Plan Operating Profit] = [Plan 2027]
+    MEASURE '_Measures'[Plan Operating Margin %] =
+        DIVIDE ( [Plan Operating Profit], [Plan Net Sales] )
+    MEASURE '_Measures'[Plan Labor % of Sales] =
+        DIVIDE ( - CALCULATE ( [Plan 2027], FactPL[PLLine] = "Labor Expenses" ), [Plan Net Sales] )
+    MEASURE '_Measures'[Forecast Net Sales] =
+        CALCULATE ( [Forecast 2027], FactPL[PLSection] = "Net Sales" )
+    MEASURE '_Measures'[Forecast Operating Profit] = [Forecast 2027]
+    MEASURE '_Measures'[Forecast 80% Low] =
+        CALCULATE ( SUM ( FactPL[ForecastLo80] ), FactPL[Scenario] = "Forecast 2027" )
+    MEASURE '_Measures'[Forecast 80% High] =
+        CALCULATE ( SUM ( FactPL[ForecastHi80] ), FactPL[Scenario] = "Forecast 2027" )
+    MEASURE '_Measures'[Net Sales PY @ Plan Rate] =
+        VAR FirstM = MIN ( DimMonth[MonthIndex] )
+        VAR LastM = MAX ( DimMonth[MonthIndex] )
+        RETURN
+            CALCULATE ( [Actual @ Plan Rate], FactPL[PLSection] = "Net Sales",
+                REMOVEFILTERS ( DimMonth ),
+                DimMonth[MonthIndex] >= FirstM - 12, DimMonth[MonthIndex] <= LastM - 12 )
+    MEASURE '_Measures'[Operating Profit PY @ Plan Rate] =
+        VAR FirstM = MIN ( DimMonth[MonthIndex] )
+        VAR LastM = MAX ( DimMonth[MonthIndex] )
+        RETURN
+            CALCULATE ( [Actual @ Plan Rate],
+                FactPL[PLSection] IN { "Net Sales", "Cost of Sales", "Operating Expenses" },
+                REMOVEFILTERS ( DimMonth ),
+                DimMonth[MonthIndex] >= FirstM - 12, DimMonth[MonthIndex] <= LastM - 12 )
+    MEASURE '_Measures'[Plan Sales Growth %] =
+        DIVIDE ( [Plan Net Sales] - [Net Sales PY @ Plan Rate], [Net Sales PY @ Plan Rate] )
+    MEASURE '_Measures'[Forecast Sales Growth %] =
+        DIVIDE ( [Forecast Net Sales] - [Net Sales PY @ Plan Rate], [Net Sales PY @ Plan Rate] )
+    MEASURE '_Measures'[Plan vs Forecast %] =
+        DIVIDE ( [Plan Net Sales] - [Forecast Net Sales], [Forecast Net Sales] )
+
+    // ---------------- Headcount and productivity (actuals)
+    MEASURE '_Measures'[Avg Headcount] =
+        AVERAGEX ( VALUES ( DimMonth[MonthStart] ), CALCULATE ( SUM ( FactHeadcount[Headcount] ) ) )
+    MEASURE '_Measures'[Sales per Head] = DIVIDE ( [Net Sales], [Avg Headcount] )
+    MEASURE '_Measures'[Labor Cost per Head] = DIVIDE ( [Labor Cost (positive)], [Avg Headcount] )
+
+// ---------------- Test query: compare with the expected values above
+EVALUATE
+SUMMARIZECOLUMNS (
+    DimMonth[Year],
+    "Net Sales", [Net Sales],
+    "Operating Profit", [Operating Profit],
+    "Net Income", [Net Income],
+    "Sales YoY %", [Net Sales YoY %],
+    "BvA Variance", [BvA Variance],
+    "Avg Headcount", [Avg Headcount],
+    "Plan Net Sales", [Plan Net Sales],
+    "Plan Operating Profit", [Plan Operating Profit],
+    "Forecast Net Sales", [Forecast Net Sales]
+)
+ORDER BY DimMonth[Year]

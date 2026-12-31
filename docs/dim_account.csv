@@ -1,0 +1,99 @@
+﻿1,NULL,NULL,Balance Sheet,NULL,~
+2,1,Balance Sheet,Assets,Assets,+
+3,2,Assets,Current Assets,Assets,+
+4,3,Current Assets,Cash,Assets,+
+5,3,Current Assets,Receivables,Assets,+
+6,5,Receivables,Trade Receivables,Assets,+
+7,5,Receivables,Other Receivables,Assets,+
+8,3,Current Assets,Allowance for Bad Debt,Assets,+
+9,3,Current Assets,Inventory,Assets,+
+10,9,Inventory,Raw Materials,Assets,+
+11,9,Inventory,Work in Process,Assets,+
+12,9,Inventory,Finished Goods,Assets,+
+13,3,Current Assets,Deferred Taxes,Assets,+
+14,3,Current Assets,Prepaid Expenses,Assets,+
+15,3,Current Assets,Intercompany Receivables,Assets,+
+17,2,Assets,"Property, Plant, Equipment",Assets,+
+18,17,"Property, Plant, Equipment",Land & Improvements,Assets,+
+19,17,"Property, Plant, Equipment",Buildings & Improvements,Assets,+
+20,17,"Property, Plant, Equipment",Machinery & Equipment,Assets,+
+21,17,"Property, Plant, Equipment",Office Furniture & Equipment,Assets,+
+22,17,"Property, Plant, Equipment",Leasehold Improvements,Assets,+
+23,17,"Property, Plant, Equipment",Construction In Progress,Assets,+
+24,2,Assets,Other Assets,Assets,+
+25,1,Balance Sheet,Liabilities and Owners Equity,Liabilities,-
+26,25,Liabilities and Owners Equity,Liabilities,Liabilities,+
+27,26,Liabilities,Current Liabilities,Liabilities,+
+28,27,Current Liabilities,Notes Payable,Liabilities,+
+29,27,Current Liabilities,Accounts Payable,Liabilities,+
+30,27,Current Liabilities,Accrued Expenses,Liabilities,+
+31,30,Accrued Expenses,Salary & Other Comp,Liabilities,+
+32,30,Accrued Expenses,Insurance,Liabilities,+
+33,30,Accrued Expenses,Warranties,Liabilities,+
+34,27,Current Liabilities,Intercompany Payables,Liabilities,+
+35,27,Current Liabilities,Other Current Liabilities,Liabilities,+
+36,26,Liabilities,Long Term Liabilities,Liabilities,+
+37,36,Long Term Liabilities,Long Term Obligations,Liabilities,+
+38,36,Long Term Liabilities,Pension Liability,Liabilities,+
+39,36,Long Term Liabilities,Other Retirement Benefits,Liabilities,+
+40,36,Long Term Liabilities,Other Long Term Liabilities,Liabilities,+
+41,25,Liabilities and Owners Equity,Owners Equity,Liabilities,+
+42,41,Owners Equity,Partner Capital,Liabilities,+
+43,41,Owners Equity,Additional Paid In Capital,Liabilities,+
+44,41,Owners Equity,Retained Earnings,Liabilities,+
+45,44,Retained Earnings,Prior Year Retained Earnings,Liabilities,+
+46,44,Retained Earnings,Current Retained Earnings,Liabilities,+
+47,NULL,NULL,Net Income,Revenue,+
+48,47,Net Income,Operating Profit,Revenue,+
+49,48,Operating Profit,Gross Margin,Revenue,+
+50,49,Gross Margin,Net Sales,Revenue,+
+51,50,Net Sales,Gross Sales,Revenue,+
+52,51,Gross Sales,Intercompany Sales,Revenue,+
+53,50,Net Sales,Returns and Adjustments,Expenditures,-
+54,50,Net Sales,Discounts,Expenditures,-
+55,49,Gross Margin,Total Cost of Sales,Expenditures,-
+56,55,Total Cost of Sales,Standard Cost of Sales,Expenditures,+
+57,55,Total Cost of Sales,Variances,Expenditures,+
+58,48,Operating Profit,Operating Expenses,Expenditures,-
+59,58,Operating Expenses,Labor Expenses,Expenditures,+
+60,59,Labor Expenses,Salaries,Expenditures,+
+61,59,Labor Expenses,Payroll Taxes,Expenditures,+
+62,59,Labor Expenses,Employee Benefits,Expenditures,+
+63,58,Operating Expenses,Commissions,Expenditures,+
+64,58,Operating Expenses,Travel Expenses,Expenditures,+
+65,64,Travel Expenses,Travel Transportation,Expenditures,+
+66,64,Travel Expenses,Travel Lodging,Expenditures,+
+67,64,Travel Expenses,Meals,Expenditures,+
+68,64,Travel Expenses,Entertainment,Expenditures,+
+69,64,Travel Expenses,Other Travel Related,Expenditures,+
+70,58,Operating Expenses,Marketing,Expenditures,+
+71,70,Marketing,Conferences,Expenditures,+
+72,70,Marketing,Marketing Collateral,Expenditures,+
+73,58,Operating Expenses,Office Supplies,Expenditures,+
+74,58,Operating Expenses,Professional Services,Expenditures,+
+75,58,Operating Expenses,Telephone and Utilities,Expenditures,+
+76,75,Telephone and Utilities,Telephone,Expenditures,+
+77,75,Telephone and Utilities,Utilities,Expenditures,+
+78,58,Operating Expenses,Other Expenses,Expenditures,+
+79,58,Operating Expenses,Depreciation,Expenditures,+
+80,79,Depreciation,Building Leasehold,Expenditures,+
+81,79,Depreciation,Vehicles,Expenditures,+
+82,79,Depreciation,Equipment,Expenditures,+
+83,79,Depreciation,Furniture and Fixtures,Expenditures,+
+84,79,Depreciation,Other Assets,Expenditures,+
+85,79,Depreciation,Amortization of Goodwill,Expenditures,+
+87,58,Operating Expenses,Rent,Expenditures,+
+88,47,Net Income,Other Income and Expense,Revenue,+
+89,88,Other Income and Expense,Interest Income,Revenue,+
+90,88,Other Income and Expense,Interest Expense,Expenditures,-
+91,88,Other Income and Expense,Gain/Loss on Sales of Asset,Revenue,+
+92,88,Other Income and Expense,Other Income,Revenue,+
+93,88,Other Income and Expense,Curr Xchg Gain/(Loss),Revenue,+
+94,47,Net Income,Taxes,Expenditures,-
+95,NULL,NULL,Statistical Accounts,Statistical,~
+96,95,Statistical Accounts,Headcount,Balances,~
+97,95,Statistical Accounts,Units,Flow,~
+98,95,Statistical Accounts,Average Unit Price,Balances,~
+99,95,Statistical Accounts,Square Footage,Balances,~
+100,27,Current Liabilities,Current Installments of Long-term Debt,Liabilities,+
+101,51,Gross Sales,Trade Sales,Revenue,+

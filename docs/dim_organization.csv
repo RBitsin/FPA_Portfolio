@@ -1,0 +1,14 @@
+﻿1,NULL,NULL,AdventureWorks Cycle,1,US Dollar
+2,1,AdventureWorks Cycle,North America Operations,1,US Dollar
+3,14,USA Operations,Northeast Division,1,US Dollar
+4,14,USA Operations,Northwest Division,1,US Dollar
+5,14,USA Operations,Central Division,1,US Dollar
+6,14,USA Operations,Southeast Division,1,US Dollar
+7,14,USA Operations,Southwest Division,1,US Dollar
+8,2,North America Operations,Canadian Division,.75,Canadian Dollar
+9,1,AdventureWorks Cycle,European Operations,1,EURO
+10,1,AdventureWorks Cycle,Pacific Operations,.75,Australian Dollar
+11,9,European Operations,France,.50,EURO
+12,9,European Operations,Germany,.25,EURO
+13,10,Pacific Operations,Australia,.50,Australian Dollar
+14,2,North America Operations,USA Operations,1,US Dollar

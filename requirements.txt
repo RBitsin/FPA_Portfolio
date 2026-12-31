@@ -1,0 +1,13 @@
+# Python 3.14
+# numpy and statsmodels are pinned to older versions: on Windows 11 with
+# Smart App Control turned on, the newest releases' compiled files were
+# blocked ("An Application Control policy has blocked this file").
+# numpy 2.3.5 and statsmodels 0.14.6 load normally.
+numpy<2.4
+pandas
+sqlalchemy
+pyodbc
+statsmodels<0.15
+matplotlib
+openpyxl
+jupyter
